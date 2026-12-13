@@ -254,9 +254,6 @@ export const ProjectCard = memo(function ProjectCard({ p, lastEdited = relTime(p
   const poster = hasProjectPoster ? projectPoster : sendPosters.find(url => !failedPosters.has(url));
   const showsPoster = !!poster;
   const { frame, ...flip } = useHoverFrames(p.id, p.poster, hasProjectPoster && !trashing, p.device?.id);
-  const [sendPosterPortrait, setSendPosterPortrait] = useState(false);
-  useEffect(() => { setSendPosterPortrait(false); }, [poster]);
-  const portrait = p.settings.height > p.settings.width || (!hasProjectPoster && sendPosterPortrait);
   const checkbox = useRef<HTMLInputElement>(null);
   const checkboxId = `project-select-${p.device ? libraryKey(p) : p.id}`;
   function onRowClick(e: ReactMouseEvent) {
@@ -275,15 +272,12 @@ export const ProjectCard = memo(function ProjectCard({ p, lastEdited = relTime(p
   const contents = <>
     <div className="project-still">
       {showsPoster ? <>
-        <ProjectPoster src={poster} decoding="async" alt="" className={portrait ? "portrait" : ""}
-          onLoad={e => {
-            if (!hasProjectPoster) setSendPosterPortrait(e.currentTarget.naturalHeight > e.currentTarget.naturalWidth);
-          }}
+        <ProjectPoster src={poster} decoding="async" alt=""
           onError={() => {
             if (poster) setFailedPosters(prev => prev.has(poster) ? prev : new Set(prev).add(poster));
           }} />
         {/* While the pointer rests on the card, a few frames of the footage play over the poster. */}
-        {frame && <img src={frame} alt="" className={portrait ? "project-flip portrait" : "project-flip"} />}
+        {frame && <img src={frame} alt="" className="project-flip" />}
       </> : (
         <div className="project-placeholder"><Icon name="film" size={34} /></div>
       )}
